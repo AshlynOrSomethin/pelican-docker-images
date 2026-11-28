@@ -3,6 +3,11 @@ name: build java_zulu
 on:
   push:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Only build this Java version (leave empty to build all)"
+        required: false
+        default: ""
   schedule:
     - cron: "0 17 1,15 * *" # bi-weekly on 1st and 15th calendar day at 17:00
 
@@ -17,6 +22,7 @@ concurrency:
 jobs:
   push:
     name: "pterodactyl-images:java_${{ matrix.tag }}_zulu"
+    if: ${{ inputs.tag == '' || inputs.tag == null || inputs.tag == format('{0}', matrix.tag) }}
     runs-on: ubuntu-latest
     env:
       DOCKER_CLIENT_TIMEOUT: 120
